@@ -11,7 +11,10 @@ export default function App() {
 
   useEffect(() => {
     fetch('https://dummyjson.com/products/category/groceries?limit=6')
-      .then((res) => res.json())
+      .then((res) => {
+  if (!res.ok) throw new Error('Gagal mengambil menu');
+  return res.json();
+})
       .then((data) => {
                 const namaMenu = ['Nasi Ayam Geprek', 'Nasi Telur Balado', 'Mie Goreng Telur', 'Es Teh', 'Es Jeruk', 'Gorengan']
         const items = data.products.map((p, i) => ({
@@ -68,6 +71,7 @@ export default function App() {
             </div>
           ))}
         </div>
+        {error && <p role="alert">{error}</p>}
         <h2>Form Pemesanan</h2>
         <form className="card" onSubmit={pesan}>
           <label>Nama Pemesan</label>
