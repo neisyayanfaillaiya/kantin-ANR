@@ -26,3 +26,29 @@ https://kantin-anr.vercel.app/
 
 ## Kelompok
 Neisya , Adit , dan Rudy
+
+
+## Screenshot
+![Kantin ANR](https://kantin-anr.vercel.app/)
+
+## Prasyarat
+- Node.js
+- npm
+
+## Instalasi
+npm install
+
+## Struktur Folder
+src/
+  components/
+  App.jsx
+  main.jsx
+
+## Kontributor
+- Neisya
+- Adit
+- Rudy
+
+## Lisensi
+MIT
+
