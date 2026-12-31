@@ -13,9 +13,10 @@ export default function App() {
     fetch('https://dummyjson.com/products/category/groceries?limit=6')
       .then((res) => res.json())
       .then((data) => {
-        const items = data.products.map((p) => ({
+                const namaMenu = ['Nasi Ayam Geprek', 'Nasi Telur Balado', 'Mie Goreng Telur', 'Es Teh', 'Es Jeruk', 'Gorengan']
+        const items = data.products.map((p, i) => ({
           id: p.id,
-          nama: p.title,
+          nama: namaMenu[i],
           harga: Math.round(p.price * 1000),
         }))
         setMenu(items)
