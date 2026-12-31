@@ -1,40 +1,69 @@
-import { useState } from 'react'
-
-const menu = [
-  { id: 1, nama: 'Nasi Ayam Geprek', harga: 12000 },
-  { id: 2, nama: 'Nasi Telur Balado', harga: 10000 },
-  { id: 3, nama: 'Mie Goreng Telur', harga: 11000 },
-  { id: 4, nama: 'Es Teh', harga: 4000 },
-  { id: 5, nama: 'Es Jeruk', harga: 5000 },
-  { id: 6, nama: 'Gorengan', harga: 2000 },
-]
+import { useEffect, useState } from 'react'
 
 export default function App() {
+  const [menu, setMenu] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [nama, setNama] = useState('')
-  const [pesanan, setPesanan] = useState(menu[0].nama)
+  const [pesanan, setPesanan] = useState('')
   const [jumlah, setJumlah] = useState(1)
   const [hasil, setHasil] = useState('')
 
-  function pesan(e) {
+  useEffect(() => {
+    fetch('https://dummyjson.com/products/category/groceries?limit=6')
+      .then((res) => res.json())
+      .then((data) => {
+        const items = data.products.map((p) => ({
+          id: p.id,
+          nama: p.title,
+          harga: Math.round(p.price * 1000),
+        }))
+        setMenu(items)
+        setPesanan(items[0].id)
+        setLoading(false)
+      })
+      .catch(() => {
+        setError('Gagal mengambil menu dari API')
+        setLoading(false)
+      })
+  }, [])
+
+  async function pesan(e) {
     e.preventDefault()
-    const item = menu.find((m) => m.nama === pesanan)
-    setHasil(`Terima kasih ${nama}, pesanan ${jumlah} x ${pesanan} total Rp${(item.harga * jumlah).toLocaleString('id-ID')} diterima.`)
+    setHasil('Mengirim pesanan...')
+    try {
+      const res = await fetch('https://dummyjson.com/carts/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: 1,
+          products: [{ id: Number(pesanan), quantity: jumlah }],
+        }),
+      })
+      const data = await res.json()
+      const item = menu.find((m) => m.id === Number(pesanan))
+      setHasil(`Terima kasih ${nama}, pesanan ${jumlah} x ${item.nama} berhasil dikirim ke API. ID pesanan: ${data.id}, total Rp${(item.harga * jumlah).toLocaleString('id-ID')}`)
+    } catch {
+      setHasil('Gagal mengirim pesanan ke API')
+    }
   }
 
   return (
     <div>
       <header>
         <h1>Kantin ANR</h1>
-        <p>Menu makanan dan minuman, pesan lebih cepat</p>
+        <p>Menu dari API, pesan lebih cepat</p>
       </header>
       <main>
         <h2>Daftar Menu</h2>
+        {loading && <p>Memuat menu dari API...</p>}
+        {error && <p>{error}</p>}
         <div className="grid">
           {menu.map((m) => (
             <div className="card" key={m.id}>
               <h3>{m.nama}</h3>
               <p>Rp{m.harga.toLocaleString('id-ID')}</p>
-              <button onClick={() => setPesanan(m.nama)}>Pilih Menu</button>
+              <button onClick={() => setPesanan(m.id)}>Pilih Menu</button>
             </div>
           ))}
         </div>
@@ -44,7 +73,7 @@ export default function App() {
           <input value={nama} onChange={(e) => setNama(e.target.value)} required placeholder="Nama kamu" />
           <label>Menu</label>
           <select value={pesanan} onChange={(e) => setPesanan(e.target.value)}>
-            {menu.map((m) => <option key={m.id}>{m.nama}</option>)}
+            {menu.map((m) => <option key={m.id} value={m.id}>{m.nama}</option>)}
           </select>
           <label>Jumlah</label>
           <input type="number" min="1" value={jumlah} onChange={(e) => setJumlah(Number(e.target.value))} />
